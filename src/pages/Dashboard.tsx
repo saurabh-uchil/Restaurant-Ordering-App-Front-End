@@ -1,7 +1,7 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import Navbar from "../components/DashboardComponents/Navbar";
 import SideNav from "../components/DashboardComponents/SideNav";
-import { useCurrentUser } from "../store/authStore";
+import { useAuth, useCurrentUser } from "../store/authStore";
 import { links } from "../data/dashboardLinks";
 import { useSidebar } from "../hooks/useSidebar";
 
@@ -11,6 +11,17 @@ const Dashboard = () => {
   const {isSidebarOpen, toggleSidebar, closeSidebar } = useSidebar();
 
   const currentUser = useCurrentUser(state => state.currentUser);
+
+  const { setState } = useAuth;
+  const { setState: setUserState } = useCurrentUser;
+
+  const navigate = useNavigate();
+
+  const onLogout = () => {
+    setState({ accessToken: "" });
+    setUserState({ currentUser: {} });
+    navigate("/");
+  }
 
   return (
     <div className="min-h-screen bg-[#FCFBF9]">
@@ -22,6 +33,7 @@ const Dashboard = () => {
           onClose={closeSidebar}
           links={links}
           exactPath="/dashboard"
+          onLogout={onLogout}
         />
 
         <main className="min-w-0 flex-1 p-4 md:p-6">
