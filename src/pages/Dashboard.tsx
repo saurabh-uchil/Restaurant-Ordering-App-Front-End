@@ -15,6 +15,7 @@ const Dashboard = () => {
   const { setState } = useAuth;
   const { setState: setUserState } = useCurrentUser;
 
+  // const accessToken = useAuth(state => state.accessToken);
   const navigate = useNavigate();
 
   const onLogout = () => {
