@@ -23,6 +23,7 @@ const Dashboard = () => {
     setUserState({ currentUser: {} });
     navigate("/");
   }
+  //placeholder
 
   return (
     <div className="min-h-screen bg-[#FCFBF9]">
