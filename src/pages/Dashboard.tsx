@@ -15,7 +15,6 @@ const Dashboard = () => {
   const { setState } = useAuth;
   const { setState: setUserState } = useCurrentUser;
 
-  // const accessToken = useAuth(state => state.accessToken);
   const navigate = useNavigate();
 
   const onLogout = () => {
@@ -23,7 +22,6 @@ const Dashboard = () => {
     setUserState({ currentUser: {} });
     navigate("/");
   }
-  //placeholder
 
   return (
     <div className="min-h-screen bg-[#FCFBF9]">
