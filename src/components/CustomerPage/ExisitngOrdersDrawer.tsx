@@ -1,6 +1,13 @@
 
 import { Drawer } from "@mui/material";
-import { X, ReceiptText, LoaderCircle, RefreshCw } from "lucide-react";
+import {
+  X,
+  ReceiptText,
+  LoaderCircle,
+  RefreshCw,
+  Activity,
+} from "lucide-react";
+import { useNavigate, useParams } from "react-router";
 import { existingOrdersDrawerStyles as styles } from "../../styles/CustomerPage/existingOrdersDrawer";
 
 type SelectedItem = {
@@ -47,6 +54,17 @@ const ExistingOrdersDrawer = ({
   isError,
   onRetry,
 }: ExistingOrdersDrawerProps) => {
+  const navigate = useNavigate();
+  const { restaurant } = useParams<{ restaurant: string }>();
+
+  const handleViewStatus = (orderId: string) => {
+    onClose();
+
+    navigate(
+      `/restaurant/${restaurant}/order/${orderId}?table=${table}`,
+    );
+  };
+
   return (
     <Drawer anchor="right" open={open} onClose={onClose}>
       <div className={styles.container}>
@@ -267,6 +285,16 @@ const ExistingOrdersDrawer = ({
                       ${order.total.toFixed(2)}
                     </span>
                   </div>
+
+                  {/* View Order Status */}
+                  <button
+                    type="button"
+                    className={styles.viewStatusButton}
+                    onClick={() => handleViewStatus(order._id)}
+                  >
+                    <Activity size={16} />
+                    View Live Status
+                  </button>
                 </div>
               ))}
             </div>

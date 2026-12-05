@@ -52,7 +52,8 @@ export const existingOrdersDrawerStyles = {
 
   itemsList: "mt-4 space-y-3",
 
-  itemContainer: "space-y-2 border-b border-[#F1EEE9] pb-3",
+  itemContainer:
+    "space-y-2 border-b border-[#F1EEE9] pb-3 last:border-b-0 last:pb-0",
 
   itemRow: "flex items-start justify-between gap-3",
 
@@ -77,4 +78,8 @@ export const existingOrdersDrawerStyles = {
   totalLabel: "text-sm text-[#6F6A63]",
 
   totalAmount: "font-semibold",
+
+  // View order status
+  viewStatusButton:
+    "mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#E2793D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#CB6832] active:scale-[0.99]",
 };
