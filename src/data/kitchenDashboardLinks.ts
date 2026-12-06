@@ -1,4 +1,4 @@
-import { ChefHat, ClipboardList } from "lucide-react";
+import { ActivityIcon, ChefHat, ClipboardList } from "lucide-react";
 import type { NavLinkType } from "./dashboardLinks";
 
 export const kitchenLinks = (restaurant: string): NavLinkType[] => {
@@ -15,5 +15,11 @@ export const kitchenLinks = (restaurant: string): NavLinkType[] => {
       path: `/restaurant/${restaurant}/orders`,
       icon: ClipboardList,
     },
+    {
+      id: "3",
+      name: "Active Sessions",
+      path: `/restaurant/${restaurant}/active-sessions`,
+      icon: ActivityIcon,
+    }
   ];
 };

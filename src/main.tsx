@@ -26,6 +26,7 @@ import OrderConfirmation from './components/CustomerPage/OrderConfirmation.tsx';
 import KitchenDashboard from './components/Kitchen/KitchenDashboard.tsx';
 import OrderHistory from './components/Kitchen/OrderHistory.tsx';
 import KitchenLogin from './components/Kitchen/KitchenLogin.tsx';
+import ActiveSession from './components/Kitchen/ActiveSession.tsx';
 
 const queryClient = new QueryClient();
 
@@ -51,6 +52,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/restaurant/:restaurant/kitchen" element={<KitchenDashboard />} />
           <Route path="/restaurant/:restaurant/kitchen/login" element={<KitchenLogin />} />
           <Route path="/restaurant/:restaurant/orders" element={<OrderHistory />} />
+          <Route path="/restaurant/:restaurant/active-sessions" element={<ActiveSession />} />
 
           <Route element={<ProtectedRoute />} >
             <Route path ="/dashboard" element={<Dashboard />} >
