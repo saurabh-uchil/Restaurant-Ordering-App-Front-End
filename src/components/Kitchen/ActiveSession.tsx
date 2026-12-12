@@ -7,6 +7,8 @@ import { kitchenLinks } from "../../data/kitchenDashboardLinks";
 import SideNav from "../DashboardComponents/SideNav";
 import { ContentState } from "../ContentState";
 import { styles } from "../../styles/Kitchen/ActiveSessions";
+import ActiveSessionGrid from "./ActiveSesiionGrid";
+import { useGetActiveSessionsByRestaurantId } from "../../api/apihooks/useOrder";
 
 const ActiveSessions = () => {
   const { restaurant } = useParams<{ restaurant: string }>();
@@ -14,8 +16,21 @@ const ActiveSessions = () => {
 
   const { isSidebarOpen, toggleSidebar, closeSidebar } = useSidebar();
 
-  const { data, isPending, isError, error } =
-    useRestuarant(restaurantSlugName);
+  const {
+    data: restaurantData,
+    isPending: isRestaurantPending,
+    isError: isRestaurantError,
+    error: restaurantError,
+  } = useRestuarant(restaurantSlugName);
+
+  // Fetch active sessions using the restaurant ID.
+  const {
+    data: sessions,
+    isPending: isSessionsPending,
+    isError: isSessionsError,
+    error: sessionsError,
+    refetch,
+  } = useGetActiveSessionsByRestaurantId(restaurantData?._id ?? "");
 
   if (!restaurantSlugName) {
     return (
@@ -27,29 +42,32 @@ const ActiveSessions = () => {
     );
   }
 
-  if (isPending) {
+  if (isRestaurantPending) {
     return (
       <ContentState
         type="loading"
-        title="Loading sessions..."
-        description="Getting your active dining sessions."
+        title="Loading restaurant..."
+        description="Getting your restaurant details."
       />
     );
   }
 
-  if (isError || !data) {
+  if (isRestaurantError || !restaurantData) {
     return (
       <ContentState
         type="error"
         title="Unable to load restaurant"
-        description={error?.message || "Restaurant not found."}
+        description={restaurantError?.message || "Restaurant not found."}
       />
     );
   }
 
   return (
     <div className={styles.page}>
-      <KitchenHeader name={data.name} toggle={toggleSidebar} />
+      <KitchenHeader
+        name={restaurantData.name}
+        toggle={toggleSidebar}
+      />
 
       <div className={styles.container}>
         <SideNav
@@ -63,16 +81,36 @@ const ActiveSessions = () => {
           <div className={styles.heading}>
             <p className={styles.eyebrow}>TABLE MANAGEMENT</p>
 
-            <h1 className={styles.title}>
-              Active Sessions
-            </h1>
+            <h1 className={styles.title}>Active Sessions</h1>
 
             <p className={styles.subtitle}>
               Monitor active dining sessions and manage table access.
             </p>
           </div>
 
-          {/* Active session content will go here */}
+          {isSessionsPending ? (
+            <ContentState
+              type="loading"
+              title="Loading sessions..."
+              description="Getting your active dining sessions."
+            />
+          ) : isSessionsError ? (
+            <ContentState
+              type="error"
+              title="Unable to load sessions"
+              description={
+                sessionsError?.message ||
+                "Something went wrong while loading sessions."
+              }
+            />
+          ) : (
+            <ActiveSessionGrid
+              sessions={sessions ?? []}
+              onCloseSession={(sessionId) => {
+                console.log("Selected session:", sessionId);
+              }}
+            />
+          )}
         </div>
       </div>
     </div>

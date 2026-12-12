@@ -59,3 +59,8 @@ export const joinSession = async (sessionId: string) => {
 
   return response.data;
 };
+
+export const getActiveSessionsByRestaurantId = async (restaurantId: string) => {
+  const response = await api.get(`/session/${restaurantId}/active`);
+  return response.data;
+}
