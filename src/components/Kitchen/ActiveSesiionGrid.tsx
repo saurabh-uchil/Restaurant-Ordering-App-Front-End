@@ -18,7 +18,7 @@ export interface ActiveSession {
 
 interface ActiveSessionGridProps {
   sessions: ActiveSession[];
-  onCloseSession: (sessionId: string) => void;
+  onCloseSession: (session: ActiveSession) => void;
 }
 
 const ActiveSessionGrid = ({
@@ -101,7 +101,7 @@ const ActiveSessionGrid = ({
               <div className={styles.cardFooter}>
                 <button
                   type="button"
-                  onClick={() => onCloseSession(session._id)}
+                 onClick={() => onCloseSession(session)}
                   className={styles.closeButton}
                 >
                   <LockKeyhole size={15} />

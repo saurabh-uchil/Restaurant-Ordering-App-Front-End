@@ -1,6 +1,6 @@
 
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { checkActiveSession, createOrder, createSession, editOrderStatus, getActiveOrdersByRestaurantId, getActiveSessionsByRestaurantId, getCompletedOrdersByRestaurantId, getOrderById, getOrdersByRestaurantId, getOrdersBySessionId, joinSession, validateSession } from "../services/orderService";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { checkActiveSession, closeSession, createOrder, createSession, editOrderStatus, getActiveOrdersByRestaurantId, getActiveSessionsByRestaurantId, getCompletedOrdersByRestaurantId, getOrderById, getOrdersByRestaurantId, getOrdersBySessionId, joinSession, validateSession } from "../services/orderService";
 
 type SelectedItem = {
   name: string;
@@ -111,3 +111,17 @@ export const useGetActiveSessionsByRestaurantId = (restaurantId: string) => {
     enabled: !!restaurantId,
   });
 }
+
+export const useCloseSession = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (sessionId: string) => closeSession(sessionId),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["activeSessions"],
+      });
+    },
+  });
+};

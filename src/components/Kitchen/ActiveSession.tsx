@@ -1,18 +1,30 @@
 
+import { useState } from "react";
 import { useParams } from "react-router";
+
 import KitchenHeader from "./KitchenHeader";
 import { useRestuarant } from "../../api/apihooks/useRestaurant";
+import { useGetActiveSessionsByRestaurantId, useCloseSession } from "../../api/apihooks/useOrder";
+
 import { useSidebar } from "../../hooks/useSidebar";
 import { kitchenLinks } from "../../data/kitchenDashboardLinks";
 import SideNav from "../DashboardComponents/SideNav";
 import { ContentState } from "../ContentState";
+
+import ActiveSessionGrid, {
+  type ActiveSession,
+} from "./ActiveSesiionGrid";
+
+import CloseSessionModal from "./CloseSessionModal";
+
 import { styles } from "../../styles/Kitchen/ActiveSessions";
-import ActiveSessionGrid from "./ActiveSesiionGrid";
-import { useGetActiveSessionsByRestaurantId } from "../../api/apihooks/useOrder";
 
 const ActiveSessions = () => {
   const { restaurant } = useParams<{ restaurant: string }>();
   const restaurantSlugName = restaurant ?? "";
+
+  const [selectedSession, setSelectedSession] =
+    useState<ActiveSession | null>(null);
 
   const { isSidebarOpen, toggleSidebar, closeSidebar } = useSidebar();
 
@@ -23,14 +35,35 @@ const ActiveSessions = () => {
     error: restaurantError,
   } = useRestuarant(restaurantSlugName);
 
-  // Fetch active sessions using the restaurant ID.
   const {
     data: sessions,
     isPending: isSessionsPending,
     isError: isSessionsError,
     error: sessionsError,
-    refetch,
   } = useGetActiveSessionsByRestaurantId(restaurantData?._id ?? "");
+
+  const closeSessionMutation = useCloseSession();
+
+  const handleCloseSession = (session: ActiveSession) => {
+    setSelectedSession(session);
+  };
+
+  const handleConfirmClose = () => {
+    if (!selectedSession) return;
+
+    closeSessionMutation.mutate(selectedSession._id, {
+      onSuccess: () => {
+        setSelectedSession(null);
+      },
+    });
+  };
+
+  const handleCancelClose = () => {
+    if (closeSessionMutation.isPending) return;
+
+    setSelectedSession(null);
+    closeSessionMutation.reset();
+  };
 
   if (!restaurantSlugName) {
     return (
@@ -106,13 +139,22 @@ const ActiveSessions = () => {
           ) : (
             <ActiveSessionGrid
               sessions={sessions ?? []}
-              onCloseSession={(sessionId) => {
-                console.log("Selected session:", sessionId);
-              }}
+              onCloseSession={handleCloseSession}
             />
           )}
         </div>
       </div>
+
+      {selectedSession && (
+        <CloseSessionModal
+          tableNumber={selectedSession.table}
+          isOpen={true}
+          isLoading={closeSessionMutation.isPending}
+          error={closeSessionMutation.isError}
+          onConfirm={handleConfirmClose}
+          onCancel={handleCancelClose}
+        />
+      )}
     </div>
   );
 };

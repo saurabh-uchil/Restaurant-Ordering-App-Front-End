@@ -64,3 +64,8 @@ export const getActiveSessionsByRestaurantId = async (restaurantId: string) => {
   const response = await api.get(`/session/${restaurantId}/active`);
   return response.data;
 }
+
+export const closeSession = async (sessionId: string) => {
+  const response = await api.patch(`/session/${sessionId}/close`);
+  return response.data;
+};
