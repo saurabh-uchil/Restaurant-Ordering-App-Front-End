@@ -8,6 +8,12 @@ import { illustrationStyles } from "../../styles/auth";
 const KitchenLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
 
+  //Here we need to write the logic for the login form submission, validation, and error handling. 
+  // This will include checking if the kitchen code and password are correct, 
+  // and if not, displaying an appropriate error message to the user.
+  //also we need to navifagate to the kitchen dashboard page after successful login. and set the user session in local storage or cookies.
+  
+
   return (
     <main className={styles.page}>
       
