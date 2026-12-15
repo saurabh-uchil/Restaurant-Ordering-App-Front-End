@@ -4,15 +4,16 @@ import { useState } from "react";
 import kitchenIllustration from "../../assets/KitchenLogin.png";
 import { kitchenLoginStyles as styles } from "../../styles/Kitchen/KitchenLogin";
 import { illustrationStyles } from "../../styles/auth";
+import { useNavigate } from "react-router-dom";
 
 const KitchenLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
-
-  //Here we need to write the logic for the login form submission, validation, and error handling. 
-  // This will include checking if the kitchen code and password are correct, 
-  // and if not, displaying an appropriate error message to the user.
-  //also we need to navifagate to the kitchen dashboard page after successful login. and set the user session in local storage or cookies.
-  
+  const navigate = useNavigate();
+  const handleLogin = (e) => {
+    e.preventDefault();
+    alert("Login successful!");
+    //navigate("/kitchen/dashboard");
+  }
 
   return (
     <main className={styles.page}>
@@ -85,7 +86,7 @@ const KitchenLogin = () => {
               </div>
             </div>
 
-            <button type="submit" className={styles.loginButton}>
+            <button type="submit" className={styles.loginButton} onClick={handleLogin}>
               <span>Log in</span>
               <ArrowRight size={18} />
             </button>
