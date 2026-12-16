@@ -11,8 +11,8 @@ const KitchenLogin = () => {
   const navigate = useNavigate();
   const handleLogin = (e) => {
     e.preventDefault();
-    alert("Login successful!");
-    //navigate("/kitchen/dashboard");
+    //alert("Login successful!");
+    navigate("/kitchen/dashboard");
   }
 
   return (
