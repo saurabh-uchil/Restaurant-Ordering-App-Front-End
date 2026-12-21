@@ -11,8 +11,6 @@ const KitchenLogin = () => {
   const navigate = useNavigate();
   const handleLogin = (e) => {
     e.preventDefault();
-    alert("Login successful!");
-    localStorage.setItem("isKitchenLoggedIn", "true");
     navigate("/kitchen/dashboard");
   }
 

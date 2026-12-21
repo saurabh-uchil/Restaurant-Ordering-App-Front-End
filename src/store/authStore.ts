@@ -21,3 +21,13 @@ export const useCurrentUser = create((set)=>({
     currentUser: {},
     setCurrentUser: (user:userState)=>set({currentUser:user})
 }));
+
+export const useKitchenAuth = create((set) => ({
+  kitchenAccessToken: "",
+  setKitchenAccessToken: (token:string)=>set({kitchenAccessToken: token})
+}));
+
+export const useKitchenUser = create((set)=>({
+    kitchenUser: {},
+    setKitchenUser: (user:userState)=>set({kitchenUser:user})
+}));
