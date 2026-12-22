@@ -9,9 +9,9 @@ import { useNavigate } from "react-router-dom";
 const KitchenLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
-  const handleLogin = (e) => {
+  const handleLogin = (e, restaurantId: string) => {
     e.preventDefault();
-    navigate("/kitchen/dashboard");
+    navigate(`/kitchen/${restaurantId}/dashboard`);
   }
 
   return (
