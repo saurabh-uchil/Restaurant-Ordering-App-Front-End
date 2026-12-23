@@ -4,14 +4,20 @@ import { useState } from "react";
 import kitchenIllustration from "../../assets/KitchenLogin.png";
 import { kitchenLoginStyles as styles } from "../../styles/Kitchen/KitchenLogin";
 import { illustrationStyles } from "../../styles/auth";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const KitchenLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
+
+  const { restaurant } = useParams<{ restaurant: string }>();
+
+  const restaurantSlugName = restaurant ?? "";
+
+  console.log(restaurantSlugName);
   const navigate = useNavigate();
-  const handleLogin = (e, restaurantId: string) => {
+  const handleLogin = (e) => {
     e.preventDefault();
-    navigate(`/kitchen/${restaurantId}/dashboard`);
+    navigate(`/kitchen/${restaurantSlugName}/dashboard`);
   }
 
   return (
