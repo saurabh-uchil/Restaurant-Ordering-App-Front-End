@@ -16,6 +16,7 @@ const KitchenLogin = () => {
   console.log(restaurantSlugName);
   const navigate = useNavigate();
   const handleLogin = (e) => {
+    //we need to verify the kitchen code and password here, but for now we will just navigate to the dashboard
     e.preventDefault();
     navigate(`/kitchen/${restaurantSlugName}/dashboard`);
   }
