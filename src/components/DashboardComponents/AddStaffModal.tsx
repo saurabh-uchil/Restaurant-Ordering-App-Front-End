@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 import { modalStyles as styles } from "../../styles/addStaffModal";
-import { useAddStaffMember } from "../../api/apihooks/useRestaurant";
+import { useAddStaffMember } from "../../api/apihooks/useStaff";
 
 interface AddStaffModalProps {
   isOpen: boolean;

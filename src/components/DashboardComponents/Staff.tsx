@@ -1,18 +1,69 @@
-import { useState } from "react";
-import { Users, UserCheck, UserX, Plus, Search } from "lucide-react";
+
+import { useMemo, useState } from "react";
+import {
+  Users,
+  UserCheck,
+  UserX,
+  Plus,
+  Search,
+  AlertCircle,
+  ShieldCheck,
+} from "lucide-react";
 import AddStaffModal from "./AddStaffModal";
 import { useAuth, useCurrentUser } from "../../store/authStore";
 import { styles } from "../../styles/staff";
+import { useGetStaffMembers } from "../../api/apihooks/useStaff";
+
+
+type StaffMember = {
+  _id: string;
+  staffId: number;
+  name: string;
+  isActive: boolean;
+};
 
 const Staff = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const currentUser = useCurrentUser((state) => state.currentUser);
   const accessToken = useAuth((state) => state.accessToken);
 
   const restaurantId = currentUser?.restaurant ?? "";
-  console.log("Access Token: ", accessToken);
-  console.log("Current User: ", currentUser);
+
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetStaffMembers(restaurantId, accessToken ?? "");
+
+  const staffMembers: StaffMember[] = data ?? [];
+
+  const filteredStaff = useMemo(() => {
+    return staffMembers.filter((staff) => {
+      const matchesSearch =
+        staff.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        staff.staffId.toString().includes(searchTerm);
+
+      const matchesStatus =
+        statusFilter === "all" ||
+        (statusFilter === "active" && staff.isActive) ||
+        (statusFilter === "disabled" && !staff.isActive);
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [staffMembers, searchTerm, statusFilter]);
+
+  const totalStaff = staffMembers.length;
+  const activeStaff = staffMembers.filter((staff) => staff.isActive).length;
+  const disabledStaff = totalStaff - activeStaff;
+
+  const handleAccessClick = (staff: StaffMember) => {
+    alert(`Selected Staff ID: ${staff._id}`);
+  };
+
   return (
     <div className={styles.page}>
       <div className={styles.header}>
@@ -28,7 +79,7 @@ const Staff = () => {
           type="button"
           className={styles.addButton}
           onClick={() => setIsAddModalOpen(true)}
-          disabled={!currentUser?.restaurant}
+          disabled={!restaurantId}
         >
           <Plus size={18} />
           Add Staff
@@ -41,8 +92,10 @@ const Staff = () => {
             <span className={styles.statsLabel}>Total Staff</span>
             <Users size={19} className={styles.statsIcon} />
           </div>
-          <h2 className={styles.statsValue}>12</h2>
-          <p className={styles.statsDescription}>Registered team members</p>
+          <h2 className={styles.statsValue}>{totalStaff}</h2>
+          <p className={styles.statsDescription}>
+            Registered team members
+          </p>
         </div>
 
         <div className={styles.statsCard}>
@@ -50,7 +103,7 @@ const Staff = () => {
             <span className={styles.statsLabel}>Active</span>
             <UserCheck size={19} className={styles.statsIcon} />
           </div>
-          <h2 className={styles.statsValue}>10</h2>
+          <h2 className={styles.statsValue}>{activeStaff}</h2>
           <p className={styles.statsDescription}>With active access</p>
         </div>
 
@@ -59,8 +112,10 @@ const Staff = () => {
             <span className={styles.statsLabel}>Disabled</span>
             <UserX size={19} className={styles.statsIcon} />
           </div>
-          <h2 className={styles.statsValue}>2</h2>
-          <p className={styles.statsDescription}>Access currently disabled</p>
+          <h2 className={styles.statsValue}>{disabledStaff}</h2>
+          <p className={styles.statsDescription}>
+            Access currently disabled
+          </p>
         </div>
       </div>
 
@@ -73,23 +128,27 @@ const Staff = () => {
             </p>
           </div>
 
-          <span className={styles.staffCount}>12 Members</span>
+          <span className={styles.staffCount}>
+            {totalStaff} Members
+          </span>
         </div>
 
         <div className={styles.toolbar}>
           <div className={styles.searchWrapper}>
             <Search size={18} className={styles.searchIcon} />
-
             <input
               type="text"
-              placeholder="Search staff members..."
+              placeholder="Search by name or staff ID..."
               className={styles.searchInput}
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
             />
           </div>
 
           <select
             className={styles.filterSelect}
-            defaultValue="all"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
             aria-label="Filter staff by status"
           >
             <option value="all">All Staff</option>
@@ -98,24 +157,94 @@ const Staff = () => {
           </select>
         </div>
 
-        <div className={styles.staffList}>
+        {isLoading ? (
+          <div className={styles.loadingState}>
+            <div className={styles.loader} />
+            <p className={styles.loadingText}>
+              Loading staff members...
+            </p>
+          </div>
+        ) : isError ? (
+          <div className={styles.errorState}>
+            <div className={styles.errorIcon}>
+              <AlertCircle size={22} />
+            </div>
+
+            <h3 className={styles.errorTitle}>
+              Unable to load staff members
+            </h3>
+
+            <p className={styles.errorDescription}>
+              Something went wrong while retrieving your team members.
+              Please try again.
+            </p>
+
+            <button
+              type="button"
+              className={styles.retryButton}
+              onClick={() => refetch()}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : filteredStaff.length === 0 ? (
           <div className={styles.emptyState}>
             <Users size={32} className={styles.emptyIcon} />
 
-            <h3 className={styles.emptyTitle}>No staff members yet</h3>
+            <h3 className={styles.emptyTitle}>
+              {staffMembers.length === 0
+                ? "No staff members yet"
+                : "No matching staff members"}
+            </h3>
 
             <p className={styles.emptyDescription}>
-              Add your first team member to get started.
+              {staffMembers.length === 0
+                ? "Add your first team member to get started."
+                : "Try changing your search or status filter."}
             </p>
           </div>
-        </div>
+        ) : (
+          <div className={styles.staffList}>
+            {filteredStaff.map((staff) => (
+              <div key={staff._id} className={styles.staffRow}>
+                <div>
+                  <h3 className={styles.staffName}>{staff.name}</h3>
+                  <p className={styles.staffId}>
+                    Staff ID: {staff.staffId}
+                  </p>
+                </div>
+
+                <div className={styles.staffActions}>
+                  <span
+                    className={`${styles.statusBadge} ${
+                      staff.isActive
+                        ? styles.activeBadge
+                        : styles.disabledBadge
+                    }`}
+                  >
+                    {staff.isActive ? "Active" : "Disabled"}
+                  </span>
+
+                  <button
+                    type="button"
+                    className={styles.accessButton}
+                    onClick={() => handleAccessClick(staff)}
+                  >
+                    <ShieldCheck size={16} />
+                    {staff.isActive ? "Disable Access" : "Enable Access"}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <AddStaffModal
         isOpen={isAddModalOpen}
         restaurantId={restaurantId}
         onClose={() => setIsAddModalOpen(false)}
-        accessToken={accessToken}
+        accessToken={accessToken ?? ""}
       />
     </div>
   );
