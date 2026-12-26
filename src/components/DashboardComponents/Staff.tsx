@@ -1,17 +1,20 @@
-
 import { useState } from "react";
 import { Users, UserCheck, UserX, Plus, Search } from "lucide-react";
-
-
 import AddStaffModal from "./AddStaffModal";
+import { useAuth, useCurrentUser } from "../../store/authStore";
 import { styles } from "../../styles/staff";
 
 const Staff = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
+  const currentUser = useCurrentUser((state) => state.currentUser);
+  const accessToken = useAuth((state) => state.accessToken);
+
+  const restaurantId = currentUser?.restaurant ?? "";
+  console.log("Access Token: ", accessToken);
+  console.log("Current User: ", currentUser);
   return (
     <div className={styles.page}>
-      {/* Page Header */}
       <div className={styles.header}>
         <div>
           <p className={styles.eyebrow}>TEAM MANAGEMENT</p>
@@ -25,13 +28,13 @@ const Staff = () => {
           type="button"
           className={styles.addButton}
           onClick={() => setIsAddModalOpen(true)}
+          disabled={!currentUser?.restaurant}
         >
           <Plus size={18} />
           Add Staff
         </button>
       </div>
 
-      {/* Staff Summary */}
       <div className={styles.statsGrid}>
         <div className={styles.statsCard}>
           <div className={styles.statsCardHeader}>
@@ -39,9 +42,7 @@ const Staff = () => {
             <Users size={19} className={styles.statsIcon} />
           </div>
           <h2 className={styles.statsValue}>12</h2>
-          <p className={styles.statsDescription}>
-            Registered team members
-          </p>
+          <p className={styles.statsDescription}>Registered team members</p>
         </div>
 
         <div className={styles.statsCard}>
@@ -50,9 +51,7 @@ const Staff = () => {
             <UserCheck size={19} className={styles.statsIcon} />
           </div>
           <h2 className={styles.statsValue}>10</h2>
-          <p className={styles.statsDescription}>
-            With active access
-          </p>
+          <p className={styles.statsDescription}>With active access</p>
         </div>
 
         <div className={styles.statsCard}>
@@ -61,13 +60,10 @@ const Staff = () => {
             <UserX size={19} className={styles.statsIcon} />
           </div>
           <h2 className={styles.statsValue}>2</h2>
-          <p className={styles.statsDescription}>
-            Access currently disabled
-          </p>
+          <p className={styles.statsDescription}>Access currently disabled</p>
         </div>
       </div>
 
-      {/* Team Members */}
       <div className={styles.teamSection}>
         <div className={styles.teamHeader}>
           <div>
@@ -80,7 +76,6 @@ const Staff = () => {
           <span className={styles.staffCount}>12 Members</span>
         </div>
 
-        {/* Search and Filter */}
         <div className={styles.toolbar}>
           <div className={styles.searchWrapper}>
             <Search size={18} className={styles.searchIcon} />
@@ -103,14 +98,11 @@ const Staff = () => {
           </select>
         </div>
 
-        {/* Empty State */}
         <div className={styles.staffList}>
           <div className={styles.emptyState}>
             <Users size={32} className={styles.emptyIcon} />
 
-            <h3 className={styles.emptyTitle}>
-              No staff members yet
-            </h3>
+            <h3 className={styles.emptyTitle}>No staff members yet</h3>
 
             <p className={styles.emptyDescription}>
               Add your first team member to get started.
@@ -119,14 +111,11 @@ const Staff = () => {
         </div>
       </div>
 
-      {/* Add Staff Modal */}
       <AddStaffModal
         isOpen={isAddModalOpen}
+        restaurantId={restaurantId}
         onClose={() => setIsAddModalOpen(false)}
-        onSubmit={(name) => {
-          console.log("New staff member:", name);
-          setIsAddModalOpen(false);
-        }}
+        accessToken={accessToken}
       />
     </div>
   );
