@@ -1,3 +1,4 @@
+
 export const kitchenLoginStyles = {
   page:
     "flex h-screen w-full flex-col overflow-hidden bg-[#17181A] px-6 py-6 text-[#FBF8F2] sm:px-10 lg:px-16",
@@ -29,9 +30,11 @@ export const kitchenLoginStyles = {
   kitchenLabel:
     "text-xs font-semibold tracking-[0.32em] text-[#E2793D]",
 
-  restaurantName:"mt-2 font-serif text-4xl font-medium tracking-tight text-[#FBF8F2] sm:text-[2.75rem]",
-  
-  divider:"mt-5 h-px w-8 bg-[#E2793D]",
+  restaurantName:
+    "mt-2 font-serif text-4xl font-medium tracking-tight text-[#FBF8F2] sm:text-[2.75rem]",
+
+  divider:
+    "mt-5 h-px w-8 bg-[#E2793D]",
 
   loginTitle:
     "mt-7 text-2xl font-semibold tracking-tight text-[#FBF8F2] sm:text-3xl",
@@ -59,6 +62,9 @@ export const kitchenLoginStyles = {
 
   passwordToggle:
     "absolute right-4 flex items-center justify-center text-[#77736D] transition-colors hover:text-[#FBF8F2]",
+
+  errorMessage:
+    "flex items-center gap-2 rounded-lg border border-[#8F4438]/40 bg-[#512923]/30 px-3 py-3 text-sm text-[#F0A397]",
 
   loginButton:
     "mt-1 flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#E2793D] text-sm font-semibold text-white transition-colors hover:bg-[#D96F35] active:scale-[0.99]",
