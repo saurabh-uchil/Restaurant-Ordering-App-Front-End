@@ -1,11 +1,21 @@
 
-import { ArrowRight, Eye, EyeOff, KeyRound, Lock, AlertCircle } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  AlertCircle,
+} from "lucide-react";
 import { useState } from "react";
 
 import kitchenIllustration from "../../assets/KitchenLogin.png";
 import { kitchenLoginStyles as styles } from "../../styles/Kitchen/KitchenLogin";
 import { illustrationStyles } from "../../styles/auth";
 import { useNavigate, useParams } from "react-router-dom";
+import { useLoginStaffMember } from "../../api/apihooks/useStaff";
+import { useRestuarant } from "../../api/apihooks/useRestaurant";
+
 
 const KitchenLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -15,8 +25,11 @@ const KitchenLogin = () => {
 
   const { restaurant } = useParams<{ restaurant: string }>();
   const restaurantSlugName = restaurant ?? "";
+  const { data, isPending, isError, error: restaurantError } = useRestuarant(restaurantSlugName);
 
   const navigate = useNavigate();
+
+  const loginMutation = useLoginStaffMember();
 
   const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,8 +50,25 @@ const KitchenLogin = () => {
       return;
     }
 
-    // Authentication will be connected to the backend next.
-    navigate(`/kitchen/${restaurantSlugName}/dashboard`);
+    loginMutation.mutate(
+      {
+        restaurantId: data?._id ?? "",
+        staffId: Number(staffId),
+        accessCode,
+      },
+      {
+        onSuccess: (data) => {
+          console.log("Staff login response:", data);
+          console.log("Kitchen access token:", data.accessToken);
+        },
+        onError: (error) => {
+          console.error("Staff login failed:", error);
+          setError(
+            "Invalid Staff ID or Access Code. Please check your details and try again."
+          );
+        },
+      }
+    );
   };
 
   return (
@@ -88,6 +118,7 @@ const KitchenLogin = () => {
                     setError("");
                   }}
                   autoComplete="username"
+                  disabled={loginMutation.isPending}
                 />
               </div>
             </div>
@@ -108,33 +139,45 @@ const KitchenLogin = () => {
                   className={styles.input}
                   value={accessCode}
                   onChange={(e) => {
-                    setAccessCode(e.target.value.replace(/\D/g, "").slice(0, 4));
+                    setAccessCode(
+                      e.target.value.replace(/\D/g, "").slice(0, 4)
+                    );
                     setError("");
                   }}
                   autoComplete="current-password"
                   maxLength={4}
+                  disabled={loginMutation.isPending}
                 />
 
                 <button
                   type="button"
                   className={styles.passwordToggle}
                   onClick={() => setShowPassword((current) => !current)}
-                  aria-label={showPassword ? "Hide access code" : "Show access code"}
+                  aria-label={
+                    showPassword ? "Hide access code" : "Show access code"
+                  }
+                  disabled={loginMutation.isPending}
                 >
                   {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
               </div>
             </div>
 
-            {error && (
+            {(error || loginMutation.isError) && (
               <div className={styles.errorMessage}>
                 <AlertCircle size={17} />
-                <span>{error}</span>
+                <span>{error || "Unable to log in. Please try again."}</span>
               </div>
             )}
 
-            <button type="submit" className={styles.loginButton}>
-              <span>Log in</span>
+            <button
+              type="submit"
+              className={styles.loginButton}
+              disabled={loginMutation.isPending}
+            >
+              <span>
+                {loginMutation.isPending ? "Logging in..." : "Log in"}
+              </span>
               <ArrowRight size={18} />
             </button>
           </form>

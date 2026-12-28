@@ -28,3 +28,8 @@ export const disableStaffMember = async (restaurantId: string, staffId: number, 
     });
     return response.data;
 }
+
+export const staffLogin = async (restaurantId: string, staffId: number, accessCode: string) =>{
+    const response = await api.post(`/staff/${restaurantId}/login`, { staffId, accessCode });
+    return response.data;
+}

@@ -3,6 +3,7 @@ import {
   addStaffMember,
   disableStaffMember,
   getStaffMembers,
+  staffLogin,
 } from "../services/staffService";
 
 export const useAddStaffMember = () => {
@@ -58,3 +59,25 @@ export const useDisableStaffMember = () => {
     },
   });
 };
+
+export const useLoginStaffMember = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      restaurantId,
+      staffId,  
+    accessCode,
+    }: {
+      restaurantId: string;
+      staffId: number;
+      accessCode: string;
+    }) => staffLogin(restaurantId, staffId, accessCode),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["staff"],
+      });
+    },
+  });
+}
