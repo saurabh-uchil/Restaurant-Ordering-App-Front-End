@@ -15,6 +15,7 @@ import { illustrationStyles } from "../../styles/auth";
 import { useNavigate, useParams } from "react-router-dom";
 import { useLoginStaffMember } from "../../api/apihooks/useStaff";
 import { useRestuarant } from "../../api/apihooks/useRestaurant";
+import { useKitchenAuth, useKitchenUser } from "../../store/authStore";
 
 
 const KitchenLogin = () => {
@@ -25,7 +26,10 @@ const KitchenLogin = () => {
 
   const { restaurant } = useParams<{ restaurant: string }>();
   const restaurantSlugName = restaurant ?? "";
-  const { data, isPending, isError, error: restaurantError } = useRestuarant(restaurantSlugName);
+  const { data: restaurantData, isPending, isError, error: restaurantError } = useRestuarant(restaurantSlugName);
+
+  const setKitchenAccessToken = useKitchenAuth((state) => state.setKitchenAccessToken);
+  const setKitchenUser = useKitchenUser((state) => state.setKitchenUser);
 
   const navigate = useNavigate();
 
@@ -52,7 +56,7 @@ const KitchenLogin = () => {
 
     loginMutation.mutate(
       {
-        restaurantId: data?._id ?? "",
+        restaurantId: restaurantData?._id ?? "",
         staffId: Number(staffId),
         accessCode,
       },
@@ -60,6 +64,11 @@ const KitchenLogin = () => {
         onSuccess: (data) => {
           console.log("Staff login response:", data);
           console.log("Kitchen access token:", data.accessToken);
+          console.log("restaurant ID: ", restaurantData?._id);
+          setKitchenAccessToken(data.accessToken);
+          //setKitchenUser({ _id, username, role, restaurant });
+          navigate(`/restaurant/${restaurantData?._id}/kitchen`);
+          
         },
         onError: (error) => {
           console.error("Staff login failed:", error);
