@@ -74,19 +74,13 @@ export const styles = {
 
   staffId: "mt-1 text-xs text-[#8A8178]",
 
-  staffActions:
-    "flex flex-col gap-3 sm:flex-row sm:items-center",
-
   statusBadge:
     "w-fit rounded-full px-3 py-1 text-xs font-medium",
 
   activeBadge: "bg-green-50 text-green-700",
 
   disabledBadge: "bg-red-50 text-red-700",
-
-  accessButton:
-    "inline-flex items-center justify-center gap-2 rounded-lg border border-[#EAE5DF] bg-white px-3 py-2 text-xs font-semibold text-[#514A44] transition-colors hover:border-[#E2793D] hover:bg-[#FBF0E9] hover:text-[#B66D43] focus:outline-none focus:ring-2 focus:ring-[#E2793D]/20",
-
+  
   // Loading State
   loadingState:
     "flex flex-col items-center justify-center gap-3 py-14 text-center",
