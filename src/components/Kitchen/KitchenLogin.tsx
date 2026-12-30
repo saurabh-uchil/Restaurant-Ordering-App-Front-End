@@ -67,7 +67,7 @@ const KitchenLogin = () => {
           console.log("restaurant ID: ", restaurantData?._id);
           setKitchenAccessToken(data.accessToken);
           //setKitchenUser({ _id, username, role, restaurant });
-          navigate(`/restaurant/${restaurantData?._id}/kitchen`);
+          navigate(`/restaurant/${restaurantSlugName}/kitchen`);
           
         },
         onError: (error) => {
