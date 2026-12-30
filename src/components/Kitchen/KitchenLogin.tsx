@@ -62,16 +62,12 @@ const KitchenLogin = () => {
       },
       {
         onSuccess: (data) => {
-          console.log("Staff login response:", data);
-          console.log("Kitchen access token:", data.accessToken);
-          console.log("restaurant ID: ", restaurantData?._id);
           setKitchenAccessToken(data.accessToken);
           //setKitchenUser({ _id, username, role, restaurant });
           navigate(`/restaurant/${restaurantSlugName}/kitchen`);
           
         },
         onError: (error) => {
-          console.error("Staff login failed:", error);
           setError(
             "Invalid Staff ID or Access Code. Please check your details and try again."
           );
