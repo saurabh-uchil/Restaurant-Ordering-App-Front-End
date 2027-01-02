@@ -91,7 +91,7 @@ const Orders = () => {
       quantity: 1,
       total: 80.5,
       status: "Completed",
-      orderedAt: "1 Jan 2027, 8:15 PM",
+      orderedAt: "1 Jan 2027, 3:15 PM",
     },
   ];
 
